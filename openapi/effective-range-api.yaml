@@ -10,229 +10,6 @@ servers:
   - url: https://testapi.effective-range.com/v1
     description: the future endpoint for testing
 
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT 
-  parameters:
-    siteId:
-      name: siteId
-      in: path
-      required: true
-      description: UUID of the site to get
-      schema:
-        $ref: '#/components/schemas/UUID'
-    cellId:
-      name: cellId
-      in: path
-      required: true
-      description: UUID of the cell to get
-      schema:
-        $ref: '#/components/schemas/UUID'
-    deviceId:
-      name: deviceId
-      in: path
-      required: true
-      description: UUID of the device to get
-      schema:
-        $ref: '#/components/schemas/UUID'
-  schemas:
-    activation_code:
-      description: An 8-character hex string (e.g., a1b2c3d4)
-      type: string
-      minLength: 8
-      maxLength: 8
-      # Regex ensures only characters 0-9 and a-f (case-insensitive) are accepted
-      pattern: '^[0-9a-fA-F]{8}$'
-      example: 'A1B2C3D4'
-    hostname:
-      type: string
-      minLength: 16 # 'er-edge-' is 8 chars + 8 hex chars = 16 total
-      maxLength: 16
-      # Regex enforces 'er-edge-' followed exactly by 8 hex characters
-      pattern: '^er-edge-[0-9a-fA-F]{8}$'
-      example: 'er-edge-A1B2C3D4'
-    UUID:
-      type: string
-      description: "UUID"
-      # Regex strictly enforces the 8-4-4-4-12 hex digit format
-      pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
-      example: '123e4567-e89b-12d3-a456-426614174000'
-    site:
-      type: object
-      required:
-        - name
-        - id
-        - country
-        - contact
-        - site_type
-        - server
-        - port
-        - vpn_ip_range
-        - cells
-      properties:
-        name:
-          type: string
-          description: "Site name, human fiendly"
-          example: "Murony-Hungary"
-        id:
-          $ref: '#/components/schemas/UUID'
-        country:
-          type: string
-          example: "Hungary"
-        contact:
-          $ref: '#/components/schemas/contact'
-        site_type:
-          type: string
-          enum: [agriculture,sniper]
-          example: agriculture
-        server:
-          type: string
-          example: "agriculture.effective-range.com"
-        port:
-          type: integer
-          example: 8282
-        vpn_ip_range:
-          type: string
-          example: "10.8.0.0/24"
-        cells:
-          type: array
-          items:
-            $ref: '#/components/schemas/cell'
-    cell:
-      type: object
-      required:
-        - name
-        - id
-        - devices
-      properties:
-        name:
-          type: string
-          description: "Unique cell name under a site"
-          example: "Cell1"
-        id:
-          $ref: '#/components/schemas/UUID'
-        devices:
-          type: array
-          items:
-            $ref: '#/components/schemas/device'
-    device:
-      type: object
-      required:
-        - name
-        - type
-        - hostname
-        - status
-        - lat
-        - long
-        - direction
-      properties:
-        name:
-          type: string
-          description: "Unique device name under a cell"
-          example: "cannon1"
-        id:
-          $ref: '#/components/schemas/UUID'
-        type:
-          type: string
-          enum: [cannon-gas, cannon-sound, camera-scarecrow, camera-sniper]
-          example: cannon-gas
-        hostname:
-          $ref: '#/components/schemas/hostname'
-        status:
-          type: string
-          enum: [new, preactive, activating, active, faulty, returned]
-          example: active
-        lat:
-          type: number
-          format: double
-          minimum: -90.0
-          maximum: 90.0
-          example: 46.756153
-          description: "Latitude in decimal degrees (Range: -90 to 90)"
-        long:
-          type: number
-          format: double
-          minimum: -180.0
-          maximum: 180.0
-          example: 21.050204
-          description: "Longitude in decimal degrees (Range: -180 to 180)"
-        direction:
-          type: number
-          format: double
-          minimum: 0
-          maximum: 360.0
-          example: 21.6
-          description: "Angle of direction relative to north"
-    contact:
-      type: object
-      required:
-        - name
-        - email
-        - mobile
-      properties:
-        name:
-          type: string
-          example: "Mr Bean Bond"
-        email:
-          type: string
-          example: "bean@example.com"
-        mobile:
-          type: string
-          example: "+36701234567"
-    activation:
-      type: object
-      required:
-        - activation_result
-        - error_code
-        - error_description
-        - activation_config
-        - config_assets
-        - config_post_processing
-      properties:
-        activation_result:
-          type: string
-          enum: [success, failure]
-          example: success
-        error_code:
-          type: integer
-          example: 0
-        error_description:
-          type: string
-          example: "no error"
-        activation_config:
-          type: string
-          description: base64 encoded zip flat file holding all the config_assets
-          example: "UEsDBBQACAAIAPmwNl0AAAAAAAAAAAAAAAAhACAAZXItc2NhcmUtc2l0ZS0wLWNlbGwtMS1jYW0t..."
-        config_assets:
-          type: array
-          description: "This array defined which file from the zip shall be deployed to what path."
-          items: 
-            $ref: '#/components/schemas/config_asset'
-    config_asset:
-      type: object
-      required:
-        - file_description
-        - file_type
-        - file_name_zip
-        - file_full_path
-      properties:
-        file_description:
-          type: string
-          example: "vpn config"
-        file_type:
-          type: string
-          enum: [ascii-text,json,xml,config]
-          example: ascii-text
-        file_name_zip:
-          type: string
-          example: "er-config.cfg"
-        file_full_path:
-          type: string
-          example: "/etc/effective-range/er-edge-cam1.cfg"
-
 security:
   - bearerAuth: []
 
@@ -289,14 +66,14 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/site'
+                  $ref: '#/components/schemas/Site'
   /scarecrow/sites/{siteId}:
     get:
       operationId: getSite
       summary: Site details of a specific site
       description: Returns all details of a specific site available for the user with all the site/cell setup and device details.
       parameters:
-        - $ref: '#/components/parameters/siteId'
+        - $ref: '#/components/parameters/SiteId'
       security:
         - bearerAuth: []
       responses:
@@ -305,14 +82,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/site"
+                $ref: "#/components/schemas/Site"
   /scarecrow/sites/{siteId}/cells:
     get:
       operationId: listSiteCells
       summary: Site details of a specific site
       description: Returns all details of a specific site available for the user with all the site/cell setup and device details.
       parameters:
-        - $ref: '#/components/parameters/siteId'
+        - $ref: '#/components/parameters/SiteId'
       security:
         - bearerAuth: []
       responses:
@@ -323,15 +100,15 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/cell"
+                  $ref: "#/components/schemas/Cell"
   /scarecrow/sites/{siteId}/cells/{cellId}:
     get:
       operationId: getSiteCell
       summary: Site details of a specific site
       description: Returns all details of a specific site available for the user with all the site/cell setup and device details.
       parameters:
-        - $ref: '#/components/parameters/siteId'
-        - $ref: '#/components/parameters/cellId'
+        - $ref: '#/components/parameters/SiteId'
+        - $ref: '#/components/parameters/CellId'
       security:
         - bearerAuth: []
       responses:
@@ -340,15 +117,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/cell"
+                $ref: "#/components/schemas/Cell"
   /scarecrow/sites/{siteId}/cells/{cellId}/devices:
     get:
       operationId: listCellDevices
       summary: Returns all sites details available for the user
       description: Returns an array of sites available for the user with all the site/cell setup and device details.
       parameters:
-        - $ref: '#/components/parameters/siteId'
-        - $ref: '#/components/parameters/cellId'
+        - $ref: '#/components/parameters/SiteId'
+        - $ref: '#/components/parameters/CellId'
       security:
         - bearerAuth: []
       responses:
@@ -359,16 +136,16 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/device'
+                  $ref: '#/components/schemas/Device'
   /scarecrow/sites/{siteId}/cells/{cellId}/devices/{deviceId}:
     get:
       operationId: getCellDevice
       summary: Returns all sites details available for the user
       description: Returns an array of sites available for the user with all the site/cell setup and device details.
       parameters:
-        - $ref: '#/components/parameters/siteId'
-        - $ref: '#/components/parameters/cellId'
-        - $ref: '#/components/parameters/deviceId'
+        - $ref: '#/components/parameters/SiteId'
+        - $ref: '#/components/parameters/CellId'
+        - $ref: '#/components/parameters/DeviceId'
       security:
         - bearerAuth: []
       responses:
@@ -377,16 +154,16 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/device'
+                $ref: '#/components/schemas/Device'
   /scarecrow/sites/{siteId}/cells/{cellId}/devices/{deviceId}/activationCode:
     get:
       operationId: getDeviceActivationCode
       summary: Returns all sites details available for the user
       description: Returns an array of sites available for the user with all the site/cell setup and device details.
       parameters:
-        - $ref: '#/components/parameters/siteId'
-        - $ref: '#/components/parameters/cellId'
-        - $ref: '#/components/parameters/deviceId'
+        - $ref: '#/components/parameters/SiteId'
+        - $ref: '#/components/parameters/CellId'
+        - $ref: '#/components/parameters/DeviceId'
       security:
         - bearerAuth: []
       responses:
@@ -419,13 +196,13 @@ paths:
           required: true
           description: Total string including the 'er-edge-' prefix followed by 8 hex characters.
           schema:
-            $ref: '#/components/schemas/hostname'
+            $ref: '#/components/schemas/Hostname'
         - name: code
           in: query
           required: true
           description: An 8-character hex string (e.g., a1b2c3d4)
           schema:
-            $ref: '#/components/schemas/activation_code'
+            $ref: '#/components/schemas/ActivationCode'
       security: []
       responses:
         "200": # status code
@@ -433,4 +210,230 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/activation'
+                $ref: '#/components/schemas/Activation'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SiteId:
+      name: siteId
+      in: path
+      required: true
+      description: UUID of the site to get
+      schema:
+        type: string
+        format: uuid
+    CellId:
+      name: cellId
+      in: path
+      required: true
+      description: UUID of the cell to get
+      schema:
+        type: string
+        format: uuid
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      description: UUID of the device to get
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    ActivationCode:
+      description: An 8-character hex string (e.g., a1b2c3d4)
+      type: string
+      minLength: 8
+      maxLength: 8
+      # Regex ensures only characters 0-9 and a-f (case-insensitive) are accepted
+      pattern: '^[0-9a-fA-F]{8}$'
+      example: 'A1B2C3D4'
+    Hostname:
+      type: string
+      minLength: 16 # 'er-edge-' is 8 chars + 8 hex chars = 16 total
+      maxLength: 16
+      # Regex enforces 'er-edge-' followed exactly by 8 hex characters
+      pattern: '^er-edge-[0-9a-fA-F]{8}$'
+      example: 'er-edge-A1B2C3D4'
+    Site:
+      type: object
+      required:
+        - name
+        - id
+        - country
+        - contact
+        - site_type
+        - server
+        - port
+        - vpn_ip_range
+        - cells
+      properties:
+        name:
+          type: string
+          description: "Site name, human fiendly"
+          example: "Murony-Hungary"
+        id:
+          type: string
+          format: uuid
+          example: '123e4567-e89b-12d3-a456-426614174000'
+        country:
+          type: string
+          example: "Hungary"
+        contact:
+          $ref: '#/components/schemas/Contact'
+        site_type:
+          type: string
+          enum: [agriculture,sniper]
+          example: agriculture
+        server:
+          type: string
+          example: "agriculture.effective-range.com"
+        port:
+          type: integer
+          example: 8282
+        vpn_ip_range:
+          type: string
+          example: "10.8.0.0/24"
+        cells:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cell'
+    Cell:
+      type: object
+      required:
+        - name
+        - id
+        - devices
+      properties:
+        name:
+          type: string
+          description: "Unique cell name under a site"
+          example: "Cell1"
+        id:
+          type: string
+          format: uuid
+          example: '123e4567-e89b-12d3-a456-426614174000'
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+    Device:
+      type: object
+      required:
+        - name
+        - type
+        - hostname
+        - status
+        - lat
+        - long
+        - direction
+      properties:
+        name:
+          type: string
+          description: "Unique device name under a cell"
+          example: "cannon1"
+        id:
+          type: string
+          format: uuid
+          example: '123e4567-e89b-12d3-a456-426614174000'
+        type:
+          type: string
+          enum: [cannon-gas, cannon-sound, camera-scarecrow, camera-sniper]
+          example: cannon-gas
+        hostname:
+          $ref: '#/components/schemas/Hostname'
+        status:
+          type: string
+          enum: [new, preactive, activating, active, faulty, returned]
+          example: active
+        lat:
+          type: number
+          format: double
+          minimum: -90.0
+          maximum: 90.0
+          example: 46.756153
+          description: "Latitude in decimal degrees (Range: -90 to 90)"
+        long:
+          type: number
+          format: double
+          minimum: -180.0
+          maximum: 180.0
+          example: 21.050204
+          description: "Longitude in decimal degrees (Range: -180 to 180)"
+        direction:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 360.0
+          example: 21.6
+          description: "Angle of direction relative to north"
+    Contact:
+      type: object
+      required:
+        - name
+        - email
+        - mobile
+      properties:
+        name:
+          type: string
+          example: "Mr Bean Bond"
+        email:
+          type: string
+          example: "bean@example.com"
+        mobile:
+          type: string
+          example: "+36701234567"
+    Activation:
+      type: object
+      required:
+        - activation_result
+        - error_code
+        - error_description
+        - activation_config
+        - config_assets
+        - config_post_processing
+      properties:
+        activation_result:
+          type: string
+          enum: [success, failure]
+          example: success
+        error_code:
+          type: integer
+          example: 0
+        error_description:
+          type: string
+          example: "no error"
+        activation_config:
+          type: string
+          description: base64 encoded zip flat file holding all the config_assets
+          example: "UEsDBBQACAAIAPmwNl0AAAAAAAAAAAAAAAAhACAAZXItc2NhcmUtc2l0ZS0wLWNlbGwtMS1jYW0t..."
+        config_assets:
+          type: array
+          description: "This array defined which file from the zip shall be deployed to what path."
+          items:
+            $ref: '#/components/schemas/ConfigAsset'
+    ConfigAsset:
+      type: object
+      required:
+        - file_description
+        - file_type
+        - file_name_zip
+        - file_full_path
+      properties:
+        file_description:
+          type: string
+          example: "vpn config"
+        file_type:
+          type: string
+          enum: [ascii-text,json,xml,config]
+          example: ascii-text
+        file_name_zip:
+          type: string
+          example: "er-config.cfg"
+        file_full_path:
+          type: string
+          example: "/etc/effective-range/er-edge-cam1.cfg"
