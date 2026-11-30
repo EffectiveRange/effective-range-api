@@ -19,23 +19,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          fetch-depth: 0
 
-      - name: Install OpenAPI validator
-        run: python -m pip install openapi-spec-validator==0.9.0
-
-      - name: Validate OpenAPI specification
-        run: python -m openapi_spec_validator openapi/effective-range-api.yaml
-
-      - uses: actions/setup-node@v4
+      - name: Validate assembled API in devcontainer
+        uses: devcontainers/ci@v0.3
         with:
-          node-version: '22'
-
-      - name: Lint OpenAPI specification
-        run: npx --yes @stoplight/spectral-cli@6.17.1 lint --fail-severity error openapi/effective-range-api.yaml
+          push: never
+          runCmd: npm run validate
 
   release:
     needs: validate
@@ -47,47 +38,49 @@ jobs:
       RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-      - name: Install YAML converter
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes yq
-
-      - name: Verify release version
-        run: |
-          tag_version="${RELEASE_TAG#v}"
-          spec_version=$(yq -er '.info.version' openapi/effective-range-api.yaml)
-          if [ "$tag_version" != "$spec_version" ]; then
-            echo "::error::Tag version '$tag_version' does not match info.version '$spec_version'"
-            exit 1
-          fi
-
-      - name: Prepare release artifacts
-        run: |
-          version="${RELEASE_TAG#v}"
-          mkdir -p dist
-          cp openapi/effective-range-api.yaml "dist/effective-range-api_${version}.yaml"
-          yq '.' openapi/effective-range-api.yaml > "dist/effective-range-api_${version}.json"
-
-      - name: Publish GitHub release
+      - name: Publish assembled API from devcontainer
+        uses: devcontainers/ci@v0.3
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          version="${RELEASE_TAG#v}"
-          release_id=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" |
-            jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag) | .id')
+        with:
+          push: never
+          env: |
+            GH_TOKEN
+            GITHUB_REPOSITORY
+            RELEASE_TAG
+          runCmd: |
+            bash -euo pipefail <<'SH'
 
-          if [ -n "$release_id" ]; then
-            notes=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-              -f tag_name="$RELEASE_TAG" --jq '.body')
-            gh release edit "$RELEASE_TAG" --notes "$notes"
-          else
-            gh release create "$RELEASE_TAG" \
-              --verify-tag \
-              --title "$RELEASE_TAG" \
-              --generate-notes
-          fi
+            npm run build
 
-          gh release upload "$RELEASE_TAG" --clobber \
-            "dist/effective-range-api_${version}.yaml" \
-            "dist/effective-range-api_${version}.json"
+            version="${RELEASE_TAG#v}"
+            node -e '
+              const fs = require("node:fs");
+              const version = process.env.RELEASE_TAG.replace(/^v/, "");
+              const spec = JSON.parse(fs.readFileSync(`dist/effective-range-api_${version}.json`, "utf8"));
+              if (spec.info.version !== version) {
+                console.error(`::error::Tag version "${version}" does not match info.version "${spec.info.version}"`);
+                process.exit(1);
+              }
+            '
+
+            release_id=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" |
+              jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag) | .id')
+
+            if [ -n "$release_id" ]; then
+              notes=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+                -f tag_name="$RELEASE_TAG" --jq '.body')
+              gh release edit "$RELEASE_TAG" --notes "$notes"
+            else
+              gh release create "$RELEASE_TAG" \
+                --verify-tag \
+                --title "$RELEASE_TAG" \
+                --generate-notes
+            fi
+            gh release upload "$RELEASE_TAG" --clobber \
+              "dist/effective-range-api_${version}.yaml" \
+              "dist/effective-range-api_${version}.json"
+            SH

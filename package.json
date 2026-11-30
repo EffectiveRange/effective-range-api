@@ -1,0 +1,17 @@
+{
+  "name": "effective-range-api",
+  "private": true,
+  "scripts": {
+    "prebuild": "rm -rf dist && mkdir -p dist",
+    "get-version": "version=${RELEASE_TAG:-$(git describe --tags)} && printf '%s\\n' \"$version\"",
+    "render": "version=$(npm run --silent get-version) && mkdir -p dist && sed \"s|{{ version }}|${version#v}|g\" openapi/api-root.yaml.template > dist/api-root.yaml",
+    "assemble": "npm run render && cp openapi/*.yaml dist/ && version=$(npm run --silent get-version) && redocly join dist/api-root.yaml openapi/*.yaml -o \"dist/effective-range-api_${version#v}.yaml\"",
+    "lint": "version=$(npm run --silent get-version) && redocly lint \"dist/effective-range-api_${version#v}.yaml\"",
+    "validate": "npm run prebuild && npm run assemble && npm run lint",
+    "convert": "version=$(npm run --silent get-version) && redocly bundle \"dist/effective-range-api_${version#v}.yaml\" --output \"dist/effective-range-api_${version#v}.json\"",
+    "build": "npm run assemble && npm run lint && npm run convert"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.85.0"
+  }
+}
