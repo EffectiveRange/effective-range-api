@@ -1,0 +1,39 @@
+{
+  "name": "effective-range-api-devcontainer",
+  "dockerFile": "Dockerfile",
+  "workspaceFolder": "/workspaces/effective-range-api",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/effective-range-api,type=bind",
+  "postCreateCommand": "npm ci",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "eslint.probe": [
+          "javascript",
+          "javascriptreact",
+          "typescript",
+          "typescriptreact",
+          "html",
+          "markdown"
+        ],
+        "editor.formatOnSave": true
+      },
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "EditorConfig.EditorConfig",
+        "humao.rest-client",
+        "yzhang.markdown-all-in-one",
+        "GitHub.vscode-pull-request-github"
+      ]
+    }
+  },
+  "remoteUser": "node"
+}

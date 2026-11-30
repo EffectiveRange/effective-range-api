@@ -1,0 +1,19 @@
+openapi: 3.1.0
+
+info:
+  title: Effective Range API
+  description: Public API definition for Effective Range.
+  contact:
+    name: Effective Range Support
+    email: info@effective-range.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: {{ version }}
+
+servers:
+  $ref: 'common.yaml#/servers'
+
+paths: { }
+
+components: { }

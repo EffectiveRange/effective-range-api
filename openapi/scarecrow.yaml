@@ -1,24 +1,17 @@
 openapi: 3.1.0
+
 info:
-  title: Effective Range API
-  description: Public API definition for Effective Range.
+  title: Effective Range Scarecrow API
+  description: Public API definition for Scarecrow system.
   contact:
     name: Effective Range Support
     email: info@effective-range.com
-  version: 0.3.0
+  version: 0.0.0
 
 servers:
-  - url: https://api.effective-range.com/v1
-    description: Main production endpoint
-  - url: https://testapi.effective-range.com/v1
-    description: the future endpoint for testing
-
-security:
-  - bearerAuth: []
+  $ref: 'common.yaml#/servers'
 
 tags:
-  - name: Authentication
-    description: User authentication and access tokens.
   - name: Sites
     description: Sites available to the authenticated user.
   - name: Cells
@@ -28,71 +21,21 @@ tags:
   - name: Activation
     description: Device activation codes and edge hardware activation.
 
+security:
+  - bearerAuth: []
+
 paths:
-  /auth:
-    post:
-      operationId: authenticate
-      tags: [Authentication]
-      summary: Authenticate user and get Bearer token
-      description:  Pass user credentials to receive a JWT access token.
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - username
-                - password
-              properties:
-                username:
-                  type: string
-                  examples:
-                    - johndoe@example.com
-                password:
-                  type: string
-                  format: password
-                  examples:
-                    - supersecret123
-      responses:
-        '200':
-          description: Authentication successful
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - token_type
-                  - access_token
-                properties:
-                  token_type:
-                    type: string
-                    examples:
-                      - Bearer
-                  access_token:
-                    type: string
-                    examples:
-                      - eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-        '401':
-          description: Invalid credentials
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '400':
-          $ref: '#/components/responses/BadRequest'
   /scarecrow/sites:
     get:
-      operationId: listSites
+      operationId: listScarecrowSites
       tags: [Sites]
       summary: Returns all sites details available for the user
       description: Returns an array of sites available for the user with all the site/cell setup and device details.
       responses:
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: 'common.yaml#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: 'common.yaml#/components/responses/Forbidden'
         "200": # status code
           description: A JSON array of sites
           content:
@@ -103,7 +46,7 @@ paths:
                   $ref: '#/components/schemas/Site'
   /scarecrow/sites/{siteId}:
     get:
-      operationId: getSite
+      operationId: getScarecrowSite
       tags: [Sites]
       summary: Get a site
       description: Returns all details of a specific site available for the user with all the site/cell setup and device details.
@@ -111,13 +54,13 @@ paths:
         - $ref: '#/components/parameters/SiteId'
       responses:
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: 'common.yaml#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: 'common.yaml#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: 'common.yaml#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: 'common.yaml#/components/responses/NotFound'
         "200": # status code
           description: A site including its cells and devices
           content:
@@ -126,7 +69,7 @@ paths:
                 $ref: "#/components/schemas/Site"
   /scarecrow/sites/{siteId}/cells:
     get:
-      operationId: listSiteCells
+      operationId: listScarecrowSiteCells
       tags: [Cells]
       summary: List cells in a site
       description: Returns the cells in the specified site, including their devices.
@@ -134,13 +77,13 @@ paths:
         - $ref: '#/components/parameters/SiteId'
       responses:
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: 'common.yaml#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: 'common.yaml#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: 'common.yaml#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: 'common.yaml#/components/responses/NotFound'
         "200": # status code
           description: An array of cells including their devices
           content:
@@ -151,7 +94,7 @@ paths:
                   $ref: "#/components/schemas/Cell"
   /scarecrow/sites/{siteId}/cells/{cellId}:
     get:
-      operationId: getSiteCell
+      operationId: getScarecrowSiteCell
       tags: [Cells]
       summary: Get a cell in a site
       description: Returns the specified cell and its devices within the specified site.
@@ -160,13 +103,13 @@ paths:
         - $ref: '#/components/parameters/CellId'
       responses:
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: 'common.yaml#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: 'common.yaml#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: 'common.yaml#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: 'common.yaml#/components/responses/NotFound'
         "200": # status code
           description: A cell including its devices
           content:
@@ -175,7 +118,7 @@ paths:
                 $ref: "#/components/schemas/Cell"
   /scarecrow/sites/{siteId}/cells/{cellId}/devices:
     get:
-      operationId: listCellDevices
+      operationId: listScarecrowCellDevices
       tags: [Devices]
       summary: List devices in a cell
       description: Returns the devices in the specified cell within the specified site.
@@ -184,13 +127,13 @@ paths:
         - $ref: '#/components/parameters/CellId'
       responses:
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: 'common.yaml#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: 'common.yaml#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: 'common.yaml#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: 'common.yaml#/components/responses/NotFound'
         "200": # status code
           description: An array of devices
           content:
@@ -201,7 +144,7 @@ paths:
                   $ref: '#/components/schemas/Device'
   /scarecrow/sites/{siteId}/cells/{cellId}/devices/{deviceId}:
     get:
-      operationId: getCellDevice
+      operationId: getScarecrowCellDevice
       tags: [Devices]
       summary: Get a device in a cell
       description: Returns the specified device within the specified site and cell.
@@ -211,13 +154,13 @@ paths:
         - $ref: '#/components/parameters/DeviceId'
       responses:
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: 'common.yaml#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: 'common.yaml#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: 'common.yaml#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: 'common.yaml#/components/responses/NotFound'
         "200": # status code
           description: A device
           content:
@@ -226,7 +169,7 @@ paths:
                 $ref: '#/components/schemas/Device'
   /scarecrow/sites/{siteId}/cells/{cellId}/devices/{deviceId}/activationCode:
     get:
-      operationId: getDeviceActivationCode
+      operationId: getScarecrowDeviceActivationCode
       tags: [Activation]
       summary: Get a device activation code
       description: Returns the activation code for the specified device within the specified site and cell.
@@ -236,11 +179,11 @@ paths:
         - $ref: '#/components/parameters/DeviceId'
       responses:
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: 'common.yaml#/components/responses/BadRequest'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: 'common.yaml#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: 'common.yaml#/components/responses/NotFound'
         "200": # status code
           description: A JSON object having the code property as activation code.
           content:
@@ -256,10 +199,10 @@ paths:
                   -
                     code: "A93CB6E8"
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          $ref: 'common.yaml#/components/responses/Unauthorized'
   /scarecrow/activate:
     post:
-      operationId: activateDevice
+      operationId: activateScarecrowDevice
       tags: [Activation]
       summary: Activates an edge hardware for the specific site device
       description: Verifies if the hardware host was shipped for the site being activated and it is in good state for activation, also verifies the activation code and identifies the device definition. It is returning all activation details and edge device configuration and post activation action list.
@@ -279,7 +222,7 @@ paths:
       security: []
       responses:
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: 'common.yaml#/components/responses/BadRequest'
         "200": # status code
           description: Activation result, configuration assets, and post-processing actions
           content:
@@ -288,43 +231,6 @@ paths:
                 $ref: '#/components/schemas/Activation'
 
 components:
-  responses:
-    BadRequest:
-      description: The request contains missing or invalid parameters or an invalid body.
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/Problem'
-    Unauthorized:
-      description: A valid bearer access token is required.
-      headers:
-        WWW-Authenticate:
-          description: Bearer authentication challenge.
-          schema:
-            type: string
-            examples:
-              - Bearer
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/Problem'
-    Forbidden:
-      description: The authenticated user does not have permission to access the requested resource.
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/Problem'
-    NotFound:
-      description: The requested site, cell, or device was not found within its specified parent resource.
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/Problem'
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
   parameters:
     SiteId:
       name: siteId
@@ -351,30 +257,6 @@ components:
         type: string
         format: uuid
   schemas:
-    Problem:
-      type: object
-      description: HTTP problem details as defined by RFC 9457. Additional members may provide problem-specific information.
-      properties:
-        type:
-          type: string
-          format: uri-reference
-          description: URI reference identifying the problem type.
-          default: about:blank
-        title:
-          type: string
-          description: A short, human-readable summary of the problem type.
-        status:
-          type: integer
-          minimum: 400
-          maximum: 599
-          description: HTTP status code of this response.
-        detail:
-          type: string
-          description: Human-readable explanation specific to this occurrence.
-        instance:
-          type: string
-          format: uri-reference
-          description: URI reference identifying this occurrence of the problem.
     ActivationCode:
       description: An 8-character hex string (e.g., a1b2c3d4)
       type: string

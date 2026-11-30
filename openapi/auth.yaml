@@ -1,0 +1,78 @@
+openapi: 3.1.0
+
+info:
+  title: Effective Range Auth API
+  description: Public API definition for authentication.
+  contact:
+    name: Effective Range Support
+    email: info@effective-range.com
+  version: 0.0.0
+
+servers:
+  $ref: 'common.yaml#/servers'
+
+tags:
+  - name: Authentication
+    description: User authentication and access tokens.
+
+paths:
+  /auth:
+    post:
+      operationId: authenticate
+      tags: [Authentication]
+      summary: Authenticate user and get Bearer token
+      description:  Pass user credentials to receive a JWT access token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                  examples:
+                    - johndoe@example.com
+                password:
+                  type: string
+                  format: password
+                  examples:
+                    - supersecret123
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token_type
+                  - access_token
+                properties:
+                  token_type:
+                    type: string
+                    examples:
+                      - Bearer
+                  access_token:
+                    type: string
+                    examples:
+                      - eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        '401':
+          description: Invalid credentials
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'common.yaml#/components/schemas/Problem'
+        '400':
+          $ref: 'common.yaml#/components/responses/BadRequest'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
